@@ -1,6 +1,13 @@
 # OLED 点阵取模工具 (OLED Bitmap Tool)
 
-这是一个基于 Flutter 开发的 OLED 点阵取模工具，专为嵌入式开发设计，支持 Linux 桌面平台。
+[![Deploy to GitHub Pages](https://github.com/Richard-Ni/oled_bitmap_tool/actions/workflows/deploy-web.yml/badge.svg)](https://github.com/Richard-Ni/oled_bitmap_tool/actions/workflows/deploy-web.yml)
+[![Flutter](https://img.shields.io/badge/Flutter-3.24.5-02569B?logo=flutter)](https://flutter.dev)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.txt)
+[![Platform](https://img.shields.io/badge/Platform-Linux%20%7C%20Web-blue)](https://github.com/Richard-Ni/oled_bitmap_tool)
+
+这是一个基于 Flutter 开发的 OLED 点阵取模工具，专为嵌入式开发设计，支持 Linux 桌面平台和 Web 浏览器。
+
+🌐 **在线体验**: [https://richard-ni.github.io/oled_bitmap_tool](https://richard-ni.github.io/oled_bitmap_tool)
 
 ## ✨ 功能特性
 
@@ -116,9 +123,25 @@ make serve-web
 # 然后在浏览器访问 http://localhost:8000
 ```
 
-**Web 部署选项：**
+**自动部署到 GitHub Pages：** ⚡
 
-- GitHub Pages（免费托管）
+项目已配置 GitHub Actions 自动部署，只需推送代码到 main 分支：
+
+```bash
+git add .
+git commit -m "Update"
+git push origin main
+# GitHub Actions 自动构建并部署！
+```
+
+**首次设置：**
+
+1. 进入仓库 `Settings` → `Pages`
+2. `Source` 选择 `gh-pages` 分支
+3. 保存后访问 `https://richard-ni.github.io/oled_bitmap_tool`
+
+**其他部署选项：**
+
 - Vercel / Netlify（自动部署）
 - 自托管（Nginx/Apache）
 

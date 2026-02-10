@@ -204,21 +204,56 @@ sudo make uninstall
 
 ### Web 版本部署工作流
 
+#### 自动部署（推荐）⚡
+
+项目已配置 GitHub Actions 自动部署，**只需推送代码**：
+
 ```bash
-# 1. 构庺
+# 1. 修改代码并提交
+git add .
+git commit -m "Update application"
+
+# 2. 推送到 main 分支
+git push origin main
+
+# 3. GitHub Actions 自动执行：
+#    - 构建 Web 版本
+#    - 部署到 gh-pages 分支
+#    - 更新网站（https://richard-ni.github.io/oled_bitmap_tool）
+```
+
+**首次设置 GitHub Pages：**
+
+1. 进入仓库 `Settings` → `Pages`
+2. `Source` 选择 `Deploy from a branch`
+3. `Branch` 选择 `gh-pages`，目录选择 `/ (root)`
+4. 保存
+
+**查看部署状态：**
+
+- 进入仓库的 `Actions` 标签页
+- 查看 "Deploy to GitHub Pages" 工作流
+
+#### 手动部署（可选）
+
+如果需要手动部署或本地测试：
+
+```bash
+# 1. 构建
 make build-web
 
 # 2. 本地测试
 make serve-web
 # 在浏览器访问 http://localhost:8000 测试
 
-# 3. 部署到 GitHub Pages
+# 3. 手动部署到 GitHub Pages（不推荐，建议用自动部署）
 git checkout --orphan gh-pages
 git reset --hard
 cp -r build/web/* .
 git add .
 git commit -m "Deploy to GitHub Pages"
 git push origin gh-pages --force
+git checkout main
 
 # 或部署到 Vercel
 cd build/web
