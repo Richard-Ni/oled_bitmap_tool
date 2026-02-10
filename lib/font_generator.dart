@@ -1,5 +1,3 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'text_renderer.dart';
 import 'bitmap_converter.dart';
 
@@ -81,7 +79,7 @@ class FontGenerator {
 
     for (int i = 0; i < chars.length; i++) {
       final char = chars[i];
-      
+
       // 跳过重复字符
       if (indexMap.containsKey(char)) {
         continue;
@@ -148,15 +146,17 @@ class FontGenerator {
     sb.writeln(' * 字符数量: ${result.characters.length}');
     sb.writeln(' * 字符大小: ${result.charWidth}x${result.charHeight}');
     sb.writeln(' * 取模方式: ${_getScanModeName(options.scanMode)}');
-    sb.writeln(' * 取模选项: ${options.isPositive ? "阴码" : "阳码"}, ${options.isLsbFirst ? "纵向" : "倒向"}, ${options.isHex ? "16进制" : "10进制"}');
+    sb.writeln(
+        ' * 取模选项: ${options.isPositive ? "阴码" : "阳码"}, ${options.isLsbFirst ? "纵向" : "倒向"}, ${options.isHex ? "16进制" : "10进制"}');
     sb.writeln(' * 字节总数: ${result.bytes.length}');
     sb.writeln(' */');
     sb.writeln();
 
     // 字库数据
     sb.writeln('// 字库数据');
-    sb.write('const unsigned char ${libraryName}_data[${result.bytes.length}] = {');
-    
+    sb.write(
+        'const unsigned char ${libraryName}_data[${result.bytes.length}] = {');
+
     for (int i = 0; i < result.bytes.length; i++) {
       if (i % options.bytesPerLine == 0) {
         sb.writeln();
@@ -164,7 +164,8 @@ class FontGenerator {
       }
 
       if (options.isHex) {
-        sb.write('0x${result.bytes[i].toRadixString(16).padLeft(2, '0').toUpperCase()}');
+        sb.write(
+            '0x${result.bytes[i].toRadixString(16).padLeft(2, '0').toUpperCase()}');
       } else {
         sb.write('${result.bytes[i].toString().padLeft(3, ' ')}');
       }
@@ -187,20 +188,22 @@ class FontGenerator {
       sb.writeln('} ${libraryName}_index_t;');
       sb.writeln();
 
-      sb.writeln('const ${libraryName}_index_t ${libraryName}_index[${result.characters.length}] = {');
-      
+      sb.writeln(
+          'const ${libraryName}_index_t ${libraryName}_index[${result.characters.length}] = {');
+
       for (int i = 0; i < result.characters.length; i++) {
         final charInfo = result.characters[i];
         final code = charInfo.char.codeUnitAt(0);
-        sb.write('    {0x${code.toRadixString(16).padLeft(4, '0').toUpperCase()}, ${charInfo.offset}}');
-        
+        sb.write(
+            '    {0x${code.toRadixString(16).padLeft(4, '0').toUpperCase()}, ${charInfo.offset}}');
+
         if (i < result.characters.length - 1) {
           sb.write(',');
         }
-        
+
         sb.writeln('  // \'${_escapeChar(charInfo.char)}\'');
       }
-      
+
       sb.writeln('};');
       sb.writeln();
 
@@ -218,7 +221,8 @@ class FontGenerator {
 
       // 生成获取字符数据函数
       sb.writeln('// 获取字符数据');
-      sb.writeln('const unsigned char* ${libraryName}_get_char(unsigned int code) {');
+      sb.writeln(
+          'const unsigned char* ${libraryName}_get_char(unsigned int code) {');
       sb.writeln('    int offset = ${libraryName}_find_offset(code);');
       sb.writeln('    if (offset >= 0) {');
       sb.writeln('        return &${libraryName}_data[offset];');
@@ -255,13 +259,20 @@ class FontGenerator {
   /// 转义特殊字符
   static String _escapeChar(String char) {
     switch (char) {
-      case '\n': return '\\n';
-      case '\r': return '\\r';
-      case '\t': return '\\t';
-      case '\\': return '\\\\';
-      case '\'': return '\\\'';
-      case '"': return '\\"';
-      default: return char;
+      case '\n':
+        return '\\n';
+      case '\r':
+        return '\\r';
+      case '\t':
+        return '\\t';
+      case '\\':
+        return '\\\\';
+      case '\'':
+        return '\\\'';
+      case '"':
+        return '\\"';
+      default:
+        return char;
     }
   }
 
