@@ -1,15 +1,19 @@
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
 import 'dart:io';
+import 'bitmap_converter.dart';
 
 /// 图像缩放模式
 enum ImageScaleMode {
   /// 保持纵横比（居中，留白）
   aspectFit,
+
   /// 保持纵横比（填充，裁剪）
   aspectFill,
+
   /// 拉伸填充
   stretch,
+
   /// 平铺
   tile,
 }
@@ -18,7 +22,9 @@ enum ImageScaleMode {
 class BitmapModel extends ChangeNotifier {
   int _width = 128;
   int _height = 64;
-  List<List<bool>> _pixels = [];
+  List<List<bool>> _pixels = []; // 单色模式
+  List<List<int>> _colorPixels = []; // 彩色模式（存储 ARGB 颜色值）
+  PixelFormat _pixelFormat = PixelFormat.monochrome; // 当前像素格式
 
   BitmapModel() {
     _initializePixels();
@@ -27,13 +33,47 @@ class BitmapModel extends ChangeNotifier {
   int get width => _width;
   int get height => _height;
   List<List<bool>> get pixels => _pixels;
+  List<List<int>> get colorPixels => _colorPixels;
+  PixelFormat get pixelFormat => _pixelFormat;
 
-  /// 初始化点阵数据（全部为 false）
+  /// 初始化点阵数据（全部为 false 或白色）
   void _initializePixels() {
     _pixels = List.generate(
       _height,
       (row) => List.generate(_width, (col) => false),
     );
+    _colorPixels = List.generate(
+      _height,
+      (row) => List.generate(_width, (col) => 0xFFFFFFFF), // 白色
+    );
+  }
+
+  /// 设置像素格式
+  void setPixelFormat(PixelFormat format) {
+    if (_pixelFormat != format) {
+      _pixelFormat = format;
+
+      // 如果从彩色切换到单色，需要转换
+      if (format == PixelFormat.monochrome) {
+        _convertColorToMonochrome();
+      }
+
+      notifyListeners();
+    }
+  }
+
+  /// 将彩色像素转换为单色
+  void _convertColorToMonochrome() {
+    for (int row = 0; row < _height; row++) {
+      for (int col = 0; col < _width; col++) {
+        final color = _colorPixels[row][col];
+        final r = (color >> 16) & 0xFF;
+        final g = (color >> 8) & 0xFF;
+        final b = color & 0xFF;
+        final gray = (0.299 * r + 0.587 * g + 0.114 * b).round();
+        _pixels[row][col] = gray < 128;
+      }
+    }
   }
 
   /// 设置点阵大小
@@ -48,18 +88,35 @@ class BitmapModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 设置指定位置的像素
+  /// 设置指定位置的像素（单色模式）
   void setPixel(int row, int col, bool value) {
     if (row >= 0 && row < _height && col >= 0 && col < _width) {
       _pixels[row][col] = value;
+      // 同步更新彩色像素
+      _colorPixels[row][col] = value ? 0xFF000000 : 0xFFFFFFFF;
       notifyListeners();
     }
   }
 
-  /// 切换指定位置的像素
+  /// 设置指定位置的彩色像素
+  void setColorPixel(int row, int col, int color) {
+    if (row >= 0 && row < _height && col >= 0 && col < _width) {
+      _colorPixels[row][col] = color;
+      // 同步更新单色像素
+      final r = (color >> 16) & 0xFF;
+      final g = (color >> 8) & 0xFF;
+      final b = color & 0xFF;
+      final gray = (0.299 * r + 0.587 * g + 0.114 * b).round();
+      _pixels[row][col] = gray < 128;
+      notifyListeners();
+    }
+  }
+
+  /// 切换指定位置的像素（仅在单色模式下有效）
   void togglePixel(int row, int col) {
     if (row >= 0 && row < _height && col >= 0 && col < _width) {
       _pixels[row][col] = !_pixels[row][col];
+      _colorPixels[row][col] = _pixels[row][col] ? 0xFF000000 : 0xFFFFFFFF;
       notifyListeners();
     }
   }
@@ -139,7 +196,8 @@ class BitmapModel extends ChangeNotifier {
   }
 
   /// 从图像文件加载
-  Future<bool> loadFromFile(String filePath, {ImageScaleMode scaleMode = ImageScaleMode.stretch}) async {
+  Future<bool> loadFromFile(String filePath,
+      {ImageScaleMode scaleMode = ImageScaleMode.stretch}) async {
     try {
       final file = File(filePath);
       if (!await file.exists()) {
@@ -161,7 +219,8 @@ class BitmapModel extends ChangeNotifier {
   }
 
   /// 从 Image 对象加载
-  bool loadFromImage(img.Image image, {ImageScaleMode scaleMode = ImageScaleMode.stretch}) {
+  bool loadFromImage(img.Image image,
+      {ImageScaleMode scaleMode = ImageScaleMode.stretch}) {
     try {
       img.Image processedImage;
 
@@ -180,19 +239,43 @@ class BitmapModel extends ChangeNotifier {
           break;
       }
 
-      // 转换为黑白点阵（二值化）
-      for (int row = 0; row < _height; row++) {
-        for (int col = 0; col < _width; col++) {
-          final pixel = processedImage.getPixel(col, row);
-          
-          // 计算灰度值（使用加权平均）
-          final r = pixel.r.toInt();
-          final g = pixel.g.toInt();
-          final b = pixel.b.toInt();
-          final gray = (0.299 * r + 0.587 * g + 0.114 * b).round();
+      // 根据像素格式转换
+      if (_pixelFormat == PixelFormat.monochrome) {
+        // 转换为黑白点阵（二值化）
+        for (int row = 0; row < _height; row++) {
+          for (int col = 0; col < _width; col++) {
+            final pixel = processedImage.getPixel(col, row);
 
-          // 二值化：灰度值大于128为白色（false），否则为黑色（true）
-          _pixels[row][col] = gray < 128;
+            // 计算灰度值（使用加权平均）
+            final r = pixel.r.toInt();
+            final g = pixel.g.toInt();
+            final b = pixel.b.toInt();
+            final gray = (0.299 * r + 0.587 * g + 0.114 * b).round();
+
+            // 二值化：灰度值大于128为白色（false），否则为黑色（true）
+            _pixels[row][col] = gray < 128;
+            _colorPixels[row][col] =
+                _pixels[row][col] ? 0xFF000000 : 0xFFFFFFFF;
+          }
+        }
+      } else {
+        // 加载彩色图像
+        for (int row = 0; row < _height; row++) {
+          for (int col = 0; col < _width; col++) {
+            final pixel = processedImage.getPixel(col, row);
+
+            final r = pixel.r.toInt();
+            final g = pixel.g.toInt();
+            final b = pixel.b.toInt();
+            final a = pixel.a.toInt();
+
+            // 存储为 ARGB
+            _colorPixels[row][col] = (a << 24) | (r << 16) | (g << 8) | b;
+
+            // 同步更新单色表示
+            final gray = (0.299 * r + 0.587 * g + 0.114 * b).round();
+            _pixels[row][col] = gray < 128;
+          }
         }
       }
 
@@ -298,8 +381,10 @@ class BitmapModel extends ChangeNotifier {
         final dstY = ty * image.height;
 
         // 计算要复制的区域大小
-        final copyWidth = (dstX + image.width > _width) ? _width - dstX : image.width;
-        final copyHeight = (dstY + image.height > _height) ? _height - dstY : image.height;
+        final copyWidth =
+            (dstX + image.width > _width) ? _width - dstX : image.width;
+        final copyHeight =
+            (dstY + image.height > _height) ? _height - dstY : image.height;
 
         if (copyWidth > 0 && copyHeight > 0) {
           // 如果需要裁剪，先裁剪再复制
@@ -326,12 +411,28 @@ class BitmapModel extends ChangeNotifier {
   img.Image exportToImage() {
     final image = img.Image(width: _width, height: _height);
 
-    for (int row = 0; row < _height; row++) {
-      for (int col = 0; col < _width; col++) {
-        final color = _pixels[row][col]
-            ? img.ColorRgb8(0, 0, 0) // 黑色
-            : img.ColorRgb8(255, 255, 255); // 白色
-        image.setPixel(col, row, color);
+    if (_pixelFormat == PixelFormat.monochrome) {
+      // 单色导出
+      for (int row = 0; row < _height; row++) {
+        for (int col = 0; col < _width; col++) {
+          final color = _pixels[row][col]
+              ? img.ColorRgb8(0, 0, 0) // 黑色
+              : img.ColorRgb8(255, 255, 255); // 白色
+          image.setPixel(col, row, color);
+        }
+      }
+    } else {
+      // 彩色导出
+      for (int row = 0; row < _height; row++) {
+        for (int col = 0; col < _width; col++) {
+          final argb = _colorPixels[row][col];
+          final r = (argb >> 16) & 0xFF;
+          final g = (argb >> 8) & 0xFF;
+          final b = argb & 0xFF;
+          final a = (argb >> 24) & 0xFF;
+          final color = img.ColorRgba8(r, g, b, a);
+          image.setPixel(col, row, color);
+        }
       }
     }
 
@@ -340,20 +441,73 @@ class BitmapModel extends ChangeNotifier {
 
   /// 获取统计信息
   Map<String, dynamic> getStatistics() {
-    int blackPixels = 0;
-    for (var row in _pixels) {
-      for (var pixel in row) {
-        if (pixel) blackPixels++;
+    if (_pixelFormat == PixelFormat.monochrome) {
+      int blackPixels = 0;
+      for (var row in _pixels) {
+        for (var pixel in row) {
+          if (pixel) blackPixels++;
+        }
       }
-    }
 
-    return {
-      'width': _width,
-      'height': _height,
-      'totalPixels': _width * _height,
-      'blackPixels': blackPixels,
-      'whitePixels': _width * _height - blackPixels,
-      'fillRate': (blackPixels / (_width * _height) * 100).toStringAsFixed(2),
-    };
+      return {
+        'width': _width,
+        'height': _height,
+        'totalPixels': _width * _height,
+        'blackPixels': blackPixels,
+        'whitePixels': _width * _height - blackPixels,
+        'fillRate': (blackPixels / (_width * _height) * 100).toStringAsFixed(2),
+        'pixelFormat': 'Monochrome',
+      };
+    } else {
+      // 彩色统计
+      return {
+        'width': _width,
+        'height': _height,
+        'totalPixels': _width * _height,
+        'pixelFormat': _getPixelFormatString(),
+        'bitsPerPixel': _getBitsPerPixel(),
+        'totalBytes': _getTotalBytes(),
+      };
+    }
+  }
+
+  String _getPixelFormatString() {
+    switch (_pixelFormat) {
+      case PixelFormat.monochrome:
+        return 'Monochrome';
+      case PixelFormat.rgb565:
+        return 'RGB565';
+      case PixelFormat.rgb666:
+        return 'RGB666';
+      case PixelFormat.rgb888:
+        return 'RGB888';
+    }
+  }
+
+  int _getBitsPerPixel() {
+    switch (_pixelFormat) {
+      case PixelFormat.monochrome:
+        return 1;
+      case PixelFormat.rgb565:
+        return 16;
+      case PixelFormat.rgb666:
+        return 18;
+      case PixelFormat.rgb888:
+        return 24;
+    }
+  }
+
+  int _getTotalBytes() {
+    final totalPixels = _width * _height;
+    switch (_pixelFormat) {
+      case PixelFormat.monochrome:
+        return (totalPixels / 8).ceil();
+      case PixelFormat.rgb565:
+        return totalPixels * 2;
+      case PixelFormat.rgb666:
+        return totalPixels * 3;
+      case PixelFormat.rgb888:
+        return totalPixels * 3;
+    }
   }
 }

@@ -233,7 +233,7 @@ class _MainPageState extends State<MainPage> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  
+
                   // 取模方式
                   const Text(
                     '取模方式',
@@ -352,6 +352,7 @@ class _MainPageState extends State<MainPage> {
               Text('• 字符模式：输入文字自动生成字模'),
               Text('• 字库生成：批量生成字符字库'),
               Text('• 可视化点阵编辑器'),
+              Text('• 支持多种像素格式：单色、RGB565、RGB666、RGB888'),
               Text('• 4种取模方式（逐行、逐列、行列、列行）'),
               Text('• 支持阴码/阳码、纵向/倒向'),
               Text('• 生成 C 语言数组代码'),

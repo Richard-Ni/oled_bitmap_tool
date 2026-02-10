@@ -122,6 +122,51 @@ class _SettingsPanelState extends State<SettingsPanel> {
 
               const Divider(height: 32),
 
+              // 像素格式
+              _buildSection(
+                '像素格式',
+                [
+                  RadioListTile<PixelFormat>(
+                    title: const Text('单色（黑白）'),
+                    subtitle: const Text('1位，适用于单色OLED屏'),
+                    value: PixelFormat.monochrome,
+                    groupValue: model.pixelFormat,
+                    onChanged: (value) {
+                      model.setPixelFormat(value!);
+                    },
+                  ),
+                  RadioListTile<PixelFormat>(
+                    title: const Text('RGB565'),
+                    subtitle: const Text('16位真彩色（5-6-5）'),
+                    value: PixelFormat.rgb565,
+                    groupValue: model.pixelFormat,
+                    onChanged: (value) {
+                      model.setPixelFormat(value!);
+                    },
+                  ),
+                  RadioListTile<PixelFormat>(
+                    title: const Text('RGB666'),
+                    subtitle: const Text('18位真彩色（6-6-6）'),
+                    value: PixelFormat.rgb666,
+                    groupValue: model.pixelFormat,
+                    onChanged: (value) {
+                      model.setPixelFormat(value!);
+                    },
+                  ),
+                  RadioListTile<PixelFormat>(
+                    title: const Text('RGB888'),
+                    subtitle: const Text('24位真彩色（8-8-8）'),
+                    value: PixelFormat.rgb888,
+                    groupValue: model.pixelFormat,
+                    onChanged: (value) {
+                      model.setPixelFormat(value!);
+                    },
+                  ),
+                ],
+              ),
+
+              const Divider(height: 32),
+
               // 点阵大小
               _buildSection(
                 '点阵大小',

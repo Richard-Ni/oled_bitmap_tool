@@ -11,7 +11,6 @@ class BitmapEditor extends StatefulWidget {
 }
 
 class _BitmapEditorState extends State<BitmapEditor> {
-  double _scale = 1.0;
   bool _isDrawing = false;
   bool _drawValue = true; // true=画黑点, false=擦除
 

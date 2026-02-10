@@ -16,14 +16,14 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
   bool _isDrawing = false;
   bool _drawValue = true; // true=画黑点, false=擦除
   int _brushSize = 1; // 画笔大小（1-5）
-  
+
   // 用于形状工具的起始点
   int? _startX;
   int? _startY;
-  
+
   // 预览点（用于显示正在绘制的形状）
   List<Point> _previewPoints = [];
-  
+
   // CustomPaint 的 GlobalKey，用于准确获取坐标
   final GlobalKey _paintKey = GlobalKey();
 
@@ -142,9 +142,10 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
               ),
             ],
           ),
-          
+
           // 画笔大小调节（仅在画笔或橡皮擦模式下显示）
-          if (_currentTool == DrawingTool.pen || _currentTool == DrawingTool.eraser) ...[
+          if (_currentTool == DrawingTool.pen ||
+              _currentTool == DrawingTool.eraser) ...[
             const Divider(height: 16),
             Row(
               children: [
@@ -173,7 +174,7 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
               ],
             ),
           ],
-          
+
           const Divider(height: 16),
           // 编辑操作
           Wrap(
@@ -185,7 +186,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.clear_all, size: 18),
                 label: const Text('清空'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
               ElevatedButton.icon(
@@ -193,7 +195,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.invert_colors, size: 18),
                 label: const Text('反转'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
               ElevatedButton.icon(
@@ -201,7 +204,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.flip, size: 18),
                 label: const Text('水平翻转'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
               ElevatedButton.icon(
@@ -209,7 +213,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.flip, size: 18),
                 label: const Text('垂直翻转'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
               ElevatedButton.icon(
@@ -217,7 +222,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.rotate_right, size: 18),
                 label: const Text('顺时针'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
               ElevatedButton.icon(
@@ -225,7 +231,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                 icon: const Icon(Icons.rotate_left, size: 18),
                 label: const Text('逆时针'),
                 style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
             ],
@@ -279,7 +286,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           Text('当前工具: ${DrawingToolHelper.getToolName(_currentTool)}'),
-          if (_currentTool == DrawingTool.pen || _currentTool == DrawingTool.eraser)
+          if (_currentTool == DrawingTool.pen ||
+              _currentTool == DrawingTool.eraser)
             Text('画笔大小: $_brushSize'),
           Text('尺寸: ${stats['width']}×${stats['height']}'),
           Text('黑点: ${stats['blackPixels']}'),
@@ -291,11 +299,12 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
 
   /// 处理绘制开始
   void _handlePanStart(DragStartDetails details, BitmapModel model) {
-    final RenderBox? box = _paintKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? box =
+        _paintKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
-    
+
     final localPosition = box.globalToLocal(details.globalPosition);
-    
+
     // 计算点击的像素位置
     final col = (localPosition.dx / 8.0).floor();
     final row = (localPosition.dy / 8.0).floor();
@@ -309,7 +318,8 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
       });
 
       // 对于即时工具（画笔、橡皮擦、填充），立即执行
-      if (_currentTool == DrawingTool.pen || _currentTool == DrawingTool.eraser) {
+      if (_currentTool == DrawingTool.pen ||
+          _currentTool == DrawingTool.eraser) {
         _drawBrush(model, col, row);
       } else if (_currentTool == DrawingTool.fill) {
         final points = DrawingToolHelper.floodFill(
@@ -332,16 +342,18 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
   void _handlePanUpdate(DragUpdateDetails details, BitmapModel model) {
     if (!_isDrawing) return;
 
-    final RenderBox? box = _paintKey.currentContext?.findRenderObject() as RenderBox?;
+    final RenderBox? box =
+        _paintKey.currentContext?.findRenderObject() as RenderBox?;
     if (box == null) return;
-    
+
     final localPosition = box.globalToLocal(details.globalPosition);
-    
+
     final col = (localPosition.dx / 8.0).floor();
     final row = (localPosition.dy / 8.0).floor();
 
     if (col >= 0 && col < model.width && row >= 0 && row < model.height) {
-      if (_currentTool == DrawingTool.pen || _currentTool == DrawingTool.eraser) {
+      if (_currentTool == DrawingTool.pen ||
+          _currentTool == DrawingTool.eraser) {
         // 画笔和橡皮擦：直接绘制
         _drawBrush(model, col, row);
       } else if (_startX != null && _startY != null) {
@@ -360,8 +372,10 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
     // 对于形状工具，应用预览的点
     if (_previewPoints.isNotEmpty) {
       for (var point in _previewPoints) {
-        if (point.y >= 0 && point.y < model.height &&
-            point.x >= 0 && point.x < model.width) {
+        if (point.y >= 0 &&
+            point.y < model.height &&
+            point.x >= 0 &&
+            point.x < model.width) {
           model.setPixel(point.y, point.x, _drawValue);
         }
       }
@@ -403,21 +417,21 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
     switch (_currentTool) {
       case DrawingTool.line:
         return DrawingToolHelper.drawLine(x0, y0, x1, y1);
-      
+
       case DrawingTool.rectangle:
         return DrawingToolHelper.drawRectangle(x0, y0, x1, y1);
-      
+
       case DrawingTool.filledRectangle:
         return DrawingToolHelper.drawFilledRectangle(x0, y0, x1, y1);
-      
+
       case DrawingTool.circle:
         final radius = DrawingToolHelper.calculateRadius(x0, y0, x1, y1);
         return DrawingToolHelper.drawCircle(x0, y0, radius);
-      
+
       case DrawingTool.filledCircle:
         final radius = DrawingToolHelper.calculateRadius(x0, y0, x1, y1);
         return DrawingToolHelper.drawFilledCircle(x0, y0, radius);
-      
+
       default:
         return [];
     }
@@ -443,7 +457,7 @@ class BitmapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final pixelSize = 8.0;
-    
+
     // 绘制网格
     final gridPaint = Paint()
       ..color = Colors.grey[300]!
@@ -471,10 +485,6 @@ class BitmapPainter extends CustomPainter {
       ..color = Colors.black
       ..style = PaintingStyle.fill;
 
-    final whitePaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.fill;
-
     for (int row = 0; row < height; row++) {
       for (int col = 0; col < width; col++) {
         if (pixels[row][col]) {
@@ -494,12 +504,16 @@ class BitmapPainter extends CustomPainter {
     // 绘制预览点
     if (previewPoints.isNotEmpty) {
       final previewPaint = Paint()
-        ..color = previewValue ? Colors.blue.withOpacity(0.5) : Colors.red.withOpacity(0.5)
+        ..color = previewValue
+            ? Colors.blue.withOpacity(0.5)
+            : Colors.red.withOpacity(0.5)
         ..style = PaintingStyle.fill;
 
       for (var point in previewPoints) {
-        if (point.y >= 0 && point.y < height &&
-            point.x >= 0 && point.x < width) {
+        if (point.y >= 0 &&
+            point.y < height &&
+            point.x >= 0 &&
+            point.x < width) {
           canvas.drawRect(
             Rect.fromLTWH(
               point.x * pixelSize + 1,
@@ -517,6 +531,6 @@ class BitmapPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant BitmapPainter oldDelegate) {
     return oldDelegate.pixels != pixels ||
-           oldDelegate.previewPoints != previewPoints;
+        oldDelegate.previewPoints != previewPoints;
   }
 }

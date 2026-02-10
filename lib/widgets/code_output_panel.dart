@@ -177,12 +177,29 @@ class _CodeOutputPanelState extends State<CodeOutputPanel> {
   /// 生成代码
   void _generateCode() {
     final model = context.read<BitmapModel>();
-    
-    // 转换点阵数据为字节数组
-    final bytes = BitmapConverter.convertToBytes(
-      model.pixels,
-      widget.options,
-    );
+
+    List<int> bytes;
+
+    // 根据像素格式转换数据
+    if (model.pixelFormat == PixelFormat.monochrome) {
+      // 单色模式：使用黑白像素数据
+      bytes = BitmapConverter.convertToBytes(
+        model.pixels,
+        widget.options,
+      );
+    } else {
+      // 彩色模式：使用彩色像素数据
+      // 为彩色格式创建一个新的 options，确保 pixelFormat 正确
+      final colorOptions = widget.options.copyWith(
+        pixelFormat: model.pixelFormat,
+      );
+      bytes = BitmapConverter.convertColorToBytes(
+        model.colorPixels,
+        model.width,
+        model.height,
+        colorOptions,
+      );
+    }
 
     // 获取每行字节数
     int bytesPerLine = int.tryParse(_bytesPerLineController.text) ?? 16;
@@ -191,7 +208,10 @@ class _CodeOutputPanelState extends State<CodeOutputPanel> {
     // 生成 C 代码
     final code = BitmapConverter.generateCCode(
       bytes,
-      widget.options.copyWith(bytesPerLine: bytesPerLine),
+      widget.options.copyWith(
+        bytesPerLine: bytesPerLine,
+        pixelFormat: model.pixelFormat,
+      ),
       arrayName: _arrayNameController.text.isEmpty
           ? 'bitmap'
           : _arrayNameController.text,
