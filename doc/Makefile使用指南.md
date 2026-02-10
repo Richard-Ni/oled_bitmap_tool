@@ -30,11 +30,21 @@ make test          # 运行测试
 ### 构建相关
 
 ```bash
-make build         # 构建 Release 版本（推荐）
-make debug         # 构建 Debug 版本
+make build         # 构建 Linux Release 版本（推荐）
+make debug         # 构建 Linux Debug 版本
 make run-release   # 运行 Release 版本
-make clean         # 清理构建文件
+make clean         # 清理构庻文件
 make clean-all     # 完全清理（包括依赖缓存）
+```
+
+### Web 版本
+
+```bash
+make build-web     # 构建 Web 版本
+make run-web       # 在 Chrome 中运行（开发模式）
+make serve-web     # 启动本地服务器预览 (http://localhost:8000)
+make clean-web     # 清理 Web 构庻文件
+make deploy-web    # 显示 Web 部署说明
 ```
 
 ### 依赖管理
@@ -103,6 +113,42 @@ make appimage
 # 生成文件类似：OLED_Bitmap_Tool-x86_64.AppImage
 ```
 
+### make build-web
+
+构建可在浏览器中运行的 Web 版本：
+
+```bash
+make build-web
+# 生成产物位于: build/web/
+```
+
+构建完成后，可以：
+
+- 使用 `make serve-web` 本地预览
+- 部署到 GitHub Pages, Vercel, Netlify 等平台
+- 部署到自己的 Web 服务器
+
+### make serve-web
+
+启动本地 HTTP 服务器，预览 Web 版本：
+
+```bash
+make serve-web
+# 在浏览器访问: http://localhost:8000
+```
+
+这会自动构建 Web 版本（如果尚未构庺），然后启动一个 Python HTTP 服务器。
+
+### make deploy-web
+
+显示 Web 版本的部署说明，包括：
+
+- GitHub Pages 部署方法
+- Nginx/Apache 配置指导
+- Firebase/Vercel/Netlify 部署指引
+
+详细的 Web 部署指南请参阅：[Web部署指南.md](Web部署指南.md)
+
 ### make dev
 
 适合开发者的快速启动命令，会依次执行：
@@ -141,15 +187,42 @@ make deps
 make ci
 
 # 3. 构建分发包
-make build
-make appimage
+make build         # Linux 桌面版
+make appimage      # Linux 便携版
+make build-web     # Web 版本
 
 # 4. 测试安装
 sudo make install
 oled_bitmap_tool   # 测试运行
 
-# 5. 如需卸载
+# 5. 测试 Web 版本
+make serve-web     # 本地预览
+
+# 6. 如需卸载
 sudo make uninstall
+```
+
+### Web 版本部署工作流
+
+```bash
+# 1. 构庺
+make build-web
+
+# 2. 本地测试
+make serve-web
+# 在浏览器访问 http://localhost:8000 测试
+
+# 3. 部署到 GitHub Pages
+git checkout --orphan gh-pages
+git reset --hard
+cp -r build/web/* .
+git add .
+git commit -m "Deploy to GitHub Pages"
+git push origin gh-pages --force
+
+# 或部署到 Vercel
+cd build/web
+vercel --prod
 ```
 
 ### 首次贡献者
@@ -203,7 +276,9 @@ sudo make install
 | Makefile 命令 | Flutter 等效命令 | 优势 |
 |--------------|-----------------|-----|
 | `make build` | `flutter build linux --release` | 更简短 |
+| `make build-web` | `flutter build web --release` | 一键构建 |
 | `make run` | `flutter run -d linux` | 易记 |
+| `make serve-web` | `cd build/web && python3 -m http.server` | 自动化 |
 | `make clean` | `flutter clean && rm -rf build/` | 更彻底 |
 | `make install` | 手动复制文件和创建快捷方式 | 自动化 |
 | `make dev` | 多个命令组合 | 一步到位 |

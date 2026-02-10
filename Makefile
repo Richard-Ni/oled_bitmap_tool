@@ -1,7 +1,7 @@
 # OLED Bitmap Tool Makefile
 # Flutter Linux 应用构建脚本
 
-.PHONY: help build debug run clean install deps outdated format analyze appimage
+.PHONY: help build debug run clean install deps outdated format analyze appimage build-web run-web serve-web clean-web deploy-web
 
 # 默认目标
 .DEFAULT_GOAL := help
@@ -50,6 +50,12 @@ debug: ## 构建 Debug 版本
 	flutter build linux --debug
 	@echo "$(GREEN)✓ 构建完成: $(DEBUG_BUILD_DIR)/$(APP_NAME)$(NC)"
 
+build-web: ## 构建 Web 版本
+	@echo "$(BLUE)正在构建 Web 版本...$(NC)"
+	flutter build web --release
+	@echo "$(GREEN)✓ Web 构建完成: build/web$(NC)"
+	@echo "$(YELLOW)提示: 使用 'make run-web' 运行本地服务器预览$(NC)"
+
 run: ## 运行应用（Debug 模式）
 	@echo "$(BLUE)启动应用...$(NC)"
 	flutter run -d linux
@@ -57,6 +63,15 @@ run: ## 运行应用（Debug 模式）
 run-release: build ## 运行 Release 版本
 	@echo "$(BLUE)运行 Release 版本...$(NC)"
 	./$(BUILD_DIR)/$(APP_NAME)
+
+run-web: ## 运行 Web 版本（开发模式）
+	@echo "$(BLUE)启动 Web 应用（浏览器）...$(NC)"
+	flutter run -d chrome
+
+serve-web: build-web ## 启动本地 HTTP 服务器预览 Web 版本
+	@echo "$(BLUE)启动本地服务器...$(NC)"
+	@echo "$(YELLOW)在浏览器访问: http://localhost:8000$(NC)"
+	@cd build/web && python3 -m http.server 8000
 
 clean: ## 清理构建文件
 	@echo "$(YELLOW)清理构建文件...$(NC)"
@@ -70,6 +85,29 @@ clean-all: clean ## 完全清理（包括依赖）
 	rm -rf .flutter-plugins
 	rm -rf .flutter-plugins-dependencies
 	@echo "$(GREEN)✓ 完全清理完成$(NC)"
+
+clean-web: ## 清理 Web 构建文件
+	@echo "$(YELLOW)清理 Web 构建文件...$(NC)"
+	rm -rf build/web
+	@echo "$(GREEN)✓ Web 构建文件已清理$(NC)"
+
+deploy-web: build-web ## 显示 Web 部署说明
+	@echo "$(BLUE)Web 部署说明$(NC)"
+	@echo "=================="
+	@echo "1. 构建产物位置: build/web/"
+	@echo "2. 部署方式选择："
+	@echo "   $(YELLOW)• GitHub Pages:$(NC)"
+	@echo "     - 将 build/web 目录内容推送到 gh-pages 分支"
+	@echo "     - 在仓库设置中启用 GitHub Pages"
+	@echo "   $(YELLOW)• Nginx/Apache:$(NC)"
+	@echo "     - 将 build/web 目录内容复制到 Web 服务器根目录"
+	@echo "     - 配置服务器支持单页应用（SPA）路由"
+	@echo "   $(YELLOW)• Firebase/Vercel/Netlify:$(NC)"
+	@echo "     - 使用各平台的 CLI 工具部署 build/web 目录"
+	@echo "3. 测试部署："
+	@echo "   - 运行 'make serve-web' 在本地测试"
+	@echo ""
+	@echo "$(GREEN)✓ Web 版本已构建，可以开始部署$(NC)"
 
 format: ## 格式化 Dart 代码
 	@echo "$(BLUE)格式化代码...$(NC)"

@@ -31,8 +31,16 @@
 
 ## 📋 系统要求
 
+### Linux 桌面版
+
 - **操作系统**: Ubuntu 22.04 或更高版本 (推荐)，也支持 Debian 11+, Fedora 36+, Arch Linux 等。
 - **Flutter SDK**: 3.24.5 或更高版本。
+
+### Web 版本
+
+- **浏览器**: Chrome 90+, Firefox 88+, Edge 90+, Safari 14+
+- 无需安装，直接在浏览器中运行
+- 支持所有操作系统（Windows, macOS, Linux）
 
 ## 🛠️ 编译指南
 
@@ -78,7 +86,7 @@ make run-release
 **常用命令：**
 
 ```bash
-make build         # 构建 Release 版本
+make build         # 构建 Linux Release 版本
 make debug         # 构建 Debug 版本
 make run           # 开发模式运行
 make clean         # 清理构建文件
@@ -87,9 +95,36 @@ make uninstall     # 卸载应用（需要 sudo）
 make appimage      # 构建 AppImage 包
 make format        # 格式化代码
 make analyze       # 代码分析
+
+# Web 版本命令
+make build-web     # 构建 Web 版本
+make run-web       # 在浏览器中运行（开发模式）
+make serve-web     # 启动本地服务器预览
+make deploy-web    # 显示 Web 部署说明
 ```
 
-### 3. 手动编译（可选）
+### 3. 构建 Web 版本
+
+编译为可在浏览器中运行的 Web 应用：
+
+```bash
+# 使用 Makefile
+make build-web
+
+# 本地预览
+make serve-web
+# 然后在浏览器访问 http://localhost:8000
+```
+
+**Web 部署选项：**
+
+- GitHub Pages（免费托管）
+- Vercel / Netlify（自动部署）
+- 自托管（Nginx/Apache）
+
+详细的 Web 部署指南请参阅：[Web部署指南.md](doc/Web部署指南.md)
+
+### 4. 手动编译（可选）
 
 如果不使用 Makefile，也可以手动编译：
 
@@ -102,20 +137,32 @@ flutter pub get
 
 # 3. 编译 Linux Release 版本
 flutter build linux --release
+
+# 或编译 Web 版本
+flutter build web --release
 ```
 
-### 4. 运行程序
+### 5. 运行程序
 
-**使用 Makefile：**
+**Linux 桌面版：**
 
 ```bash
+# 使用 Makefile
 make run-release
+
+# 或手动运行
+./build/linux/x64/release/bundle/oled_bitmap_tool
 ```
 
-**或手动运行：**
+**Web 版本：**
 
 ```bash
-./build/linux/x64/release/bundle/oled_bitmap_tool
+# 开发模式（在 Chrome 中运行）
+make run-web
+
+# 或启动本地服务器
+make serve-web
+# 访问 http://localhost:8000
 ```
 
 ## 🎨 RGB 像素格式使用指南
