@@ -22,9 +22,23 @@
 #### 部署选项
 
 - **GitHub Pages**: 免费静态网站托管
+  - ⚡ **GitHub Actions 自动部署**: 推送代码自动构建和部署
+  - 配置文件：`.github/workflows/deploy-web.yml`
+  - 只需 `git push`，无需手动构建
 - **Vercel/Netlify**: 自动化部署平台
 - **Firebase Hosting**: Google 云托管
 - **自托管**: Nginx/Apache 服务器部署
+
+#### CI/CD 自动化
+
+- ✅ **GitHub Actions 工作流**: 自动构建和部署
+  - 监听 main 分支推送
+  - 自动设置 Flutter 环境
+  - 自动构建 Web 版本
+  - 自动部署到 gh-pages 分支
+  - 支持手动触发（workflow_dispatch）
+- ✅ **代码质量检查**: 自动运行 `flutter analyze`
+- ✅ **一键部署**: 推送代码即可更新线上版本
 
 #### 文档更新
 

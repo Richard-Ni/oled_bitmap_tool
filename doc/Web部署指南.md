@@ -85,9 +85,64 @@ python3 -m http.server 8000
 
 ## 部署方式
 
-### 1. GitHub Pages（免费托管）
+### 1. GitHub Pages（免费托管）✨ 推荐
 
-#### 步骤
+#### 方式 A: 自动部署（推荐）⚡
+
+项目已配置好 GitHub Actions 自动部署，**无需手动操作**！
+
+**工作流程：**
+
+1. 推送代码到 `main` 分支
+2. GitHub Actions 自动触发
+3. 自动构建 Web 版本
+4. 自动部署到 `gh-pages` 分支
+5. 网站自动更新
+
+**首次设置：**
+
+1. **启用 GitHub Pages**
+   - 进入仓库的 `Settings` → `Pages`
+   - `Source` 选择 `Deploy from a branch`
+   - `Branch` 选择 `gh-pages` 分支，目录选择 `/ (root)`
+   - 点击 `Save`
+   - 等待几分钟，获得访问链接（如 `https://richard-ni.github.io/oled_bitmap_tool`）
+
+2. **推送代码触发部署**
+
+   ```bash
+   git add .
+   git commit -m "Update application"
+   git push origin main
+   ```
+
+3. **查看部署状态**
+   - 进入仓库的 `Actions` 标签页
+   - 查看 "Deploy to GitHub Pages" 工作流
+   - 部署成功后访问网站
+
+**手动触发部署：**
+
+- 进入仓库的 `Actions` 标签页
+- 选择 "Deploy to GitHub Pages" 工作流
+- 点击 `Run workflow` 按钮
+
+**配置文件位置：**
+`.github/workflows/deploy-web.yml`（已包含在项目中）
+
+**工作流功能：**
+
+- ✅ 自动检测代码推送
+- ✅ 设置 Flutter 3.24.5 环境
+- ✅ 获取依赖并构建
+- ✅ 代码质量分析
+- ✅ 自动部署到 gh-pages
+- ✅ 添加 `.nojekyll` 文件（避免 Jekyll 处理）
+- ✅ 正确的 base-href 配置
+
+#### 方式 B: 手动部署
+
+如果需要手动部署（不推荐，除非调试）：
 
 1. **构建 Web 版本**
 
@@ -114,47 +169,8 @@ python3 -m http.server 8000
 
    ```bash
    git push origin gh-pages --force
+   git checkout main
    ```
-
-5. **在 GitHub 仓库设置中启用 Pages**
-   - 进入仓库的 Settings → Pages
-   - Source 选择 `gh-pages` 分支
-   - 保存后获得访问链接（如 `https://username.github.io/oled_bitmap_tool`）
-
-#### 自动化部署脚本
-
-创建 `.github/workflows/deploy.yml`:
-
-```yaml
-name: Deploy to GitHub Pages
-
-on:
-  push:
-    branches: [ main ]
-
-jobs:
-  build-and-deploy:
-    runs-on: ubuntu-latest
-    
-    steps:
-    - uses: actions/checkout@v3
-    
-    - uses: subosito/flutter-action@v2
-      with:
-        flutter-version: '3.24.5'
-    
-    - name: Get dependencies
-      run: flutter pub get
-    
-    - name: Build web
-      run: flutter build web --release
-    
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
-      with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./build/web
-```
 
 ### 2. Vercel 部署
 
