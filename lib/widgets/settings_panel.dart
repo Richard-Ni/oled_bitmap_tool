@@ -389,11 +389,25 @@ class _SettingsPanelState extends State<SettingsPanel> {
         allowMultiple: false,
       );
 
-      if (result != null && result.files.single.path != null) {
-        final success = await model.loadFromFile(
-          result.files.single.path!,
-          scaleMode: _scaleMode,
-        );
+      if (result != null && result.files.isNotEmpty) {
+        final file = result.files.single;
+        bool success = false;
+
+        // Web 平台使用 bytes，桌面平台使用 path
+        if (file.bytes != null) {
+          // Web 平台或字节数据可用
+          success = await model.loadFromBytes(
+            file.bytes!,
+            scaleMode: _scaleMode,
+          );
+        } else if (file.path != null) {
+          // 桌面平台
+          success = await model.loadFromFile(
+            file.path!,
+            scaleMode: _scaleMode,
+          );
+        }
+
         if (success && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('图像加载成功')),

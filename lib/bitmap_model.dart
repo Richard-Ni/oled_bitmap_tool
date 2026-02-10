@@ -1,7 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
-import 'dart:io';
+import 'dart:typed_data';
 import 'bitmap_converter.dart';
+
+// 条件导入：Web 平台使用 stub，其他平台使用真实的 dart:io File
+import 'io_file.dart' if (dart.library.html) 'io_file_stub.dart';
 
 /// 图像缩放模式
 enum ImageScaleMode {
@@ -195,16 +198,10 @@ class BitmapModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 从图像文件加载
-  Future<bool> loadFromFile(String filePath,
+  /// 从字节数据加载（支持 Web）
+  Future<bool> loadFromBytes(Uint8List bytes,
       {ImageScaleMode scaleMode = ImageScaleMode.stretch}) async {
     try {
-      final file = File(filePath);
-      if (!await file.exists()) {
-        return false;
-      }
-
-      final bytes = await file.readAsBytes();
       final image = img.decodeImage(bytes);
 
       if (image == null) {
@@ -212,6 +209,29 @@ class BitmapModel extends ChangeNotifier {
       }
 
       return loadFromImage(image, scaleMode: scaleMode);
+    } catch (e) {
+      print('加载图像失败: $e');
+      return false;
+    }
+  }
+
+  /// 从图像文件加载（桌面平台）
+  Future<bool> loadFromFile(String filePath,
+      {ImageScaleMode scaleMode = ImageScaleMode.stretch}) async {
+    try {
+      // Web 平台不支持 File
+      if (kIsWeb) {
+        print('Web 平台请使用 loadFromBytes 方法');
+        return false;
+      }
+
+      final file = File(filePath);
+      if (!await file.exists()) {
+        return false;
+      }
+
+      final bytes = await file.readAsBytes();
+      return loadFromBytes(bytes, scaleMode: scaleMode);
     } catch (e) {
       print('加载图像失败: $e');
       return false;
