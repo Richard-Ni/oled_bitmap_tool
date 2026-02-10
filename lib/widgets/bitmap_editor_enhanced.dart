@@ -18,6 +18,7 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
   bool _drawValue = true; // true=画黑点, false=擦除
   int _brushSize = 1; // 画笔大小（1-5）
   Color _currentColor = Colors.black; // RGB 模式下的当前颜色
+  Color _backgroundColor = Colors.white; // RGB 模式下的背景色
 
   // 用于形状工具的起始点
   int? _startX;
@@ -70,6 +71,7 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
                           pixels: model.pixels,
                           colorPixels: model.colorPixels,
                           pixelFormat: model.pixelFormat,
+                          backgroundColor: _backgroundColor,
                           width: model.width,
                           height: model.height,
                           previewPoints: _previewPoints,
@@ -236,6 +238,58 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
             ),
           ],
 
+          // 背景色选择器（仅在 RGB 模式下显示）
+          if (model.pixelFormat != PixelFormat.monochrome) ...[
+            const Divider(height: 16),
+            Row(
+              children: [
+                const Text('背景颜色: '),
+                const SizedBox(width: 8),
+                // 当前背景色显示
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: _backgroundColor,
+                    border: Border.all(color: Colors.grey),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                // 常用背景色快捷选择
+                Expanded(
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      _buildBackgroundColorButton(Colors.white),
+                      _buildBackgroundColorButton(Colors.black),
+                      _buildBackgroundColorButton(Colors.grey[300]!),
+                      _buildBackgroundColorButton(Colors.grey[700]!),
+                      _buildBackgroundColorButton(Colors.red[100]!),
+                      _buildBackgroundColorButton(Colors.green[100]!),
+                      _buildBackgroundColorButton(Colors.blue[100]!),
+                      _buildBackgroundColorButton(Colors.yellow[100]!),
+                      // 自定义背景色按钮
+                      InkWell(
+                        onTap: () => _showBackgroundColorPicker(model),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.grey),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: const Icon(Icons.palette, size: 20),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+
           const Divider(height: 16),
           // 编辑操作
           Wrap(
@@ -350,6 +404,30 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
           color: color,
           border: Border.all(
             color: isSelected ? Colors.blue : Colors.grey,
+            width: isSelected ? 3 : 1,
+          ),
+          borderRadius: BorderRadius.circular(4),
+        ),
+      ),
+    );
+  }
+
+  /// 构建背景色按钮
+  Widget _buildBackgroundColorButton(Color color) {
+    final isSelected = _backgroundColor == color;
+    return InkWell(
+      onTap: () {
+        setState(() {
+          _backgroundColor = color;
+        });
+      },
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: color,
+          border: Border.all(
+            color: isSelected ? Colors.orange : Colors.grey,
             width: isSelected ? 3 : 1,
           ),
           borderRadius: BorderRadius.circular(4),
@@ -481,6 +559,91 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
     );
   }
 
+  /// 显示背景颜色选择器对话框
+  void _showBackgroundColorPicker(BitmapModel model) {
+    Color tempColor = _backgroundColor;
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('选择背景色'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // RGB 滑块
+              _buildColorSlider(
+                'R',
+                tempColor.red.toDouble(),
+                Colors.red,
+                (value) {
+                  tempColor = Color.fromARGB(
+                    tempColor.alpha,
+                    value.round(),
+                    tempColor.green,
+                    tempColor.blue,
+                  );
+                },
+              ),
+              _buildColorSlider(
+                'G',
+                tempColor.green.toDouble(),
+                Colors.green,
+                (value) {
+                  tempColor = Color.fromARGB(
+                    tempColor.alpha,
+                    tempColor.red,
+                    value.round(),
+                    tempColor.blue,
+                  );
+                },
+              ),
+              _buildColorSlider(
+                'B',
+                tempColor.blue.toDouble(),
+                Colors.blue,
+                (value) {
+                  tempColor = Color.fromARGB(
+                    tempColor.alpha,
+                    tempColor.red,
+                    tempColor.green,
+                    value.round(),
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              // 颜色预览
+              Container(
+                width: 200,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: tempColor,
+                  border: Border.all(color: Colors.grey),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('取消'),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _backgroundColor = tempColor;
+              });
+              Navigator.of(context).pop();
+            },
+            child: const Text('确定'),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// 构建状态栏
   Widget _buildStatusBar(BitmapModel model) {
     final stats = model.getStatistics();
@@ -497,9 +660,12 @@ class _BitmapEditorEnhancedState extends State<BitmapEditorEnhanced> {
           if (_currentTool == DrawingTool.pen ||
               _currentTool == DrawingTool.eraser)
             Text('画笔大小: $_brushSize'),
-          if (model.pixelFormat != PixelFormat.monochrome)
+          if (model.pixelFormat != PixelFormat.monochrome) ...[
             Text(
-                '颜色: RGB(${_currentColor.red},${_currentColor.green},${_currentColor.blue})'),
+                '前景: RGB(${_currentColor.red},${_currentColor.green},${_currentColor.blue})'),
+            Text(
+                '背景: RGB(${_backgroundColor.red},${_backgroundColor.green},${_backgroundColor.blue})'),
+          ],
           Text('格式: ${stats['pixelFormat']}'),
           Text('尺寸: ${stats['width']}×${stats['height']}'),
           if (model.pixelFormat == PixelFormat.monochrome) ...[
@@ -691,6 +857,7 @@ class BitmapPainter extends CustomPainter {
   final List<List<bool>> pixels;
   final List<List<int>> colorPixels;
   final PixelFormat pixelFormat;
+  final Color backgroundColor;
   final int width;
   final int height;
   final List<Point> previewPoints;
@@ -700,6 +867,7 @@ class BitmapPainter extends CustomPainter {
     required this.pixels,
     required this.colorPixels,
     required this.pixelFormat,
+    this.backgroundColor = Colors.white,
     required this.width,
     required this.height,
     this.previewPoints = const [],
@@ -709,6 +877,18 @@ class BitmapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final pixelSize = 8.0;
+
+    // 绘制背景（仅在 RGB 模式下）
+    if (pixelFormat != PixelFormat.monochrome) {
+      final backgroundPaint = Paint()
+        ..color = backgroundColor
+        ..style = PaintingStyle.fill;
+
+      canvas.drawRect(
+        Rect.fromLTWH(0, 0, width * pixelSize, height * pixelSize),
+        backgroundPaint,
+      );
+    }
 
     // 绘制网格
     final gridPaint = Paint()
@@ -752,8 +932,10 @@ class BitmapPainter extends CustomPainter {
           final b = argb & 0xFF;
           pixelColor = Color.fromARGB(a, r, g, b);
 
-          // 如果是白色，跳过（优化性能）
-          if (r == 255 && g == 255 && b == 255) continue;
+          // 如果颜色与背景色相同，跳过（优化性能）
+          if (r == backgroundColor.red &&
+              g == backgroundColor.green &&
+              b == backgroundColor.blue) continue;
         }
 
         pixelPaint.color = pixelColor;
